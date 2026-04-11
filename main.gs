@@ -25,11 +25,11 @@ function pastTransactions () {
     return false;
   }
   let sheet = SpreadsheetApp.openByUrl(sheetUrl);
-  let cardsInfo = JSON.parse(getCards());
+  // let cardsInfo = JSON.parse(getCards());
   // for( let cardInfo of cardsInfo) {
   //   processTransactions2(CardsMap[cardInfo['cardId']], "30d", cardInfo['cardName'], sheet);
   // }
-  processTransactions2(RBLZomatoCC, "750d", "RBL Zomato", sheet);
+  processTransactions2(AxisUPI, "after:2024/12/28 before:2025/6/29", "Axis UPI", sheet);
   return true;
 }
 
@@ -91,7 +91,7 @@ function processRecurringTransactions() {
 
 function processTransactions2(cardInfo, days, cardName, sheet = undefined) {
   console.log(cardName);
-  var messages = getMessages("after:2022/1/1 before:2024/1/1" + " AND " + cardInfo.searchString +" AND -label:spends_processed");
+  var messages = getMessages(days + " AND " + cardInfo.searchString);
   let records = parseMessageData(messages, cardInfo, cardName);
   saveDataToSheet(records, "Expenses", sheet);
   labelMessagesAsDone(messages, "spends_processed");
@@ -136,7 +136,7 @@ function parseMessageData(messages, cardInfo, cardName) {
     const upiRegexPattern = /UPI\/(?:P2A|P2M|P2P)\/\d+\//;
     rec.merchant = matches[cardInfo.merchantIndex].trim().replace(upiRegexPattern, "");
     rec.messageId = messages[m].getId();
-    if(!["VPA cred.club@axisb CRED","VPA cred.club@axisb", "CRED Club/Axis Bank", "VPA credclub@icici"].includes(rec.merchant)) {
+    if(!["VPA cred.club@axisb CRED","VPA cred.club@axisb", "CRED Club/Axis Bank", "VPA credclub@icici", "VPA cred.club@axisb CRED Club"].includes(rec.merchant)) {
       records.push(rec);
     }
   }
@@ -149,10 +149,10 @@ function saveDataToSheet(records, sheet, altSheet) {
   let time = Moment.moment().format("HH:mm:SS");
   for(var r=0;r<records.length;r++){
     let messagesSheet = spreadsheet.getSheetByName("messageIdLogs");
-    let messageIdSearchResults = messagesSheet.createTextFinder(records[r].messageId).matchEntireCell(true).findAll();
-    if(debug || messageIdSearchResults.length > 0) {
-      continue;
-    }
+    // let messageIdSearchResults = messagesSheet.createTextFinder(records[r].messageId).matchEntireCell(true).findAll();
+    // if(debug || messageIdSearchResults.length > 0) {
+    //   continue;
+    // }
     messagesSheet.appendRow([records[r].date + " " + records[r].messageTime, records[r].messageId]);
     let recordsSheet = spreadsheet.getSheetByName(sheet);
     let categorySet = new Set();
