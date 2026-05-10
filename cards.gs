@@ -10,13 +10,13 @@ class CardInfo {
 }
 
 // const HDFCBankCCRegex = /([0-9]+) for Rs([.]*) ([+-]?(?=\.\d|\d)(?:\d+)?(?:\.?\d*)) at ([a-zA-Z0-9 $!@#$&-_.]+) on ([0-9]+(-[0-9]+)+)/;
-const HDFCBankCCRegex = /Rs\.([\d,]+\.\d{2}) is debited from your HDFC Bank Credit Card ending (?:\d{4}) towards (.*?) on (\d{1,2} \w{3}, \d{4}) at (?:\d{2}:\d{2}:\d{2})/;
+const HDFCBankCCRegex = /\*?Rs\. ([\d,]+\.\d{2})\*? has been debited from your HDFC Bank Credit Card ending \*?\d{4}\*? towards \*(.*?)\* on \*?(\d{1,2} \w{3}, \d{4}) at (?:\d{2}:\d{2}:\d{2})\*?/;
 const HDFCCC = new CardInfo(
   "from:hdfcbank AND subject:debited",
   HDFCBankCCRegex,
   -1,                // Date is not getting capture correctly
   "DD Mon, YYYY",   // New date format
-  2,                // Merchant is the 2nd capture group
+  3,                // Merchant is the 2nd capture group
   1                 // Amount is the 1st capture group
 );
 
